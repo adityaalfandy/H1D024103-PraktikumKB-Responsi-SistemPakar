@@ -1,3 +1,8 @@
+#### NAMA : Aditya Alfandy
+#### NIM : H1D024103
+#### Shift KRS : C
+#### Shift Akhir : A
+
 # 🧠 Sistem Pakar Deteksi Kecanduan Judi Online
 
 > **Rule-Based Expert System + Forward Chaining** — Berbasis Web dengan Python Flask  
@@ -19,9 +24,8 @@
 5. [Alur Sistem Pakar](#-alur-sistem-pakar)
 6. [Rule IF-THEN](#-rule-if-then)
 7. [Instalasi Lokal](#-instalasi-lokal)
-8. [Deploy ke PythonAnywhere](#-deploy-ke-pythonanywhere)
-9. [Contoh Output Diagnosis](#-contoh-output-diagnosis)
-10. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
+8. [Contoh Output Diagnosis](#-contoh-output-diagnosis)
+9. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
 
 ---
 
@@ -328,131 +332,6 @@ http://127.0.0.1:5000
 ```
 
 > Untuk menghentikan server: tekan `Ctrl + C` di terminal.
-
----
-
-### Isi `requirements.txt`
-
-```
-Flask==3.0.3
-```
-
-Buat file ini dengan perintah:
-```bash
-pip freeze > requirements.txt
-```
-
-Atau buat manual dengan isi di atas (Flask adalah satu-satunya dependensi eksternal).
-
----
-
-## 🚀 Deploy ke PythonAnywhere
-
-PythonAnywhere adalah platform hosting gratis yang mendukung Python/Flask. Berikut langkah lengkapnya:
-
-### Langkah 1 — Daftar Akun
-Buka [pythonanywhere.com](https://www.pythonanywhere.com) → klik **"Start running Python online in less than a minute"** → pilih paket **Beginner (Free)**.
-
----
-
-### Langkah 2 — Upload File Proyek
-
-**Opsi A: Upload via Dashboard**
-1. Di dashboard PythonAnywhere, buka tab **Files**
-2. Buat folder baru, misalnya `mysite`
-3. Upload `app.py` ke folder `mysite`
-4. Di dalam `mysite`, buat subfolder `templates`
-5. Upload ketiga file HTML ke subfolder `templates`
-
-**Opsi B: Upload via Bash Console** *(lebih cepat)*
-1. Buka tab **Consoles** → klik **Bash**
-2. Jalankan perintah berikut:
-```bash
-# Buat struktur folder
-mkdir -p ~/mysite/templates
-
-# Upload menggunakan fitur Files di dashboard,
-# atau clone dari GitHub jika sudah di-push:
-git clone https://github.com/username/repo.git ~/mysite
-```
-
----
-
-### Langkah 3 — Install Flask di PythonAnywhere
-
-Di **Bash Console**, jalankan:
-```bash
-pip3.10 install --user flask
-```
-> Ganti `3.10` dengan versi Python yang kamu pilih saat setup web app.
-
----
-
-### Langkah 4 — Konfigurasi Web App
-
-1. Buka tab **Web** di dashboard
-2. Klik **"Add a new web app"**
-3. Pilih domain (misal: `username.pythonanywhere.com`) → **Next**
-4. Pilih **"Manual configuration"** (bukan Flask) → **Next**
-5. Pilih versi Python yang sama dengan langkah 3 → **Next**
-
----
-
-### Langkah 5 — Konfigurasi WSGI File
-
-1. Di halaman Web App, cari bagian **"Code"**
-2. Klik link file WSGI (biasanya `/var/www/username_pythonanywhere_com_wsgi.py`)
-3. **Hapus semua isi file** dan ganti dengan kode berikut:
-
-```python
-import sys
-import os
-
-# Tambahkan path proyek ke sys.path
-path = '/home/USERNAME/mysite'  # ← Ganti USERNAME dengan username kamu
-if path not in sys.path:
-    sys.path.append(path)
-
-# Import aplikasi Flask
-from app import app as application
-```
-
-> **Penting:** Ganti `USERNAME` dengan username PythonAnywhere kamu yang sebenarnya.
-
-4. Klik **Save**
-
----
-
-### Langkah 6 — Set Secret Key (Opsional tapi Disarankan)
-
-Buka `app.py` dan ganti baris secret key:
-```python
-# Sebelum:
-app.secret_key = "sistem_pakar_judi_2024_secret_key"
-
-# Sesudah (gunakan string acak yang panjang):
-app.secret_key = "ganti_dengan_string_acak_yang_sangat_panjang_dan_unik_2024"
-```
-
----
-
-### Langkah 7 — Reload dan Test
-
-1. Kembali ke tab **Web**
-2. Klik tombol hijau besar **"Reload username.pythonanywhere.com"**
-3. Buka browser, akses: `https://username.pythonanywhere.com`
-
----
-
-### Troubleshooting PythonAnywhere
-
-| Masalah | Solusi |
-|---|---|
-| Error 500 Internal Server Error | Cek **Error Log** di tab Web untuk detail |
-| `ModuleNotFoundError: No module named 'flask'` | Jalankan `pip3.x install --user flask` di Bash Console |
-| Template tidak ditemukan | Pastikan folder `templates` ada di dalam `mysite/` |
-| Session tidak berfungsi | Pastikan `secret_key` sudah di-set di `app.py` |
-| Perubahan kode tidak tampil | Klik tombol **Reload** di tab Web setiap kali ada perubahan |
 
 ---
 
