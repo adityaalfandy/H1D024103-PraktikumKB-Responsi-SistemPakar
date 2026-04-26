@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistem Pakar – Deteksi Kecanduan Judi Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================
+       VARIABEL & RESET
+    ===================================================== */
+    :root {
+      --bg:        #0a0d14;
+      --surface:   #111622;
+      --border:    #1e2640;
+      --accent:    #e63b3b;
+      --accent2:   #f97316;
+      --gold:      #f5c518;
+      --text:      #e8ecf5;
+      --muted:     #6b7a9e;
+      --green:     #22c55e;
+      --card:      #141a2a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =====================================================
+       GRID BACKGROUND
+    ===================================================== */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(230,59,59,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230,59,59,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .glow-orb {
+      position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 500px; height: 500px; background: rgba(230,59,59,.12); top: -150px; right: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(249,115,22,.08); bottom: -100px; left: -80px; }
+
+    /* =====================================================
+       LAYOUT UTAMA
+    ===================================================== */
+    .container {
+      position: relative; z-index: 1;
+      max-width: 900px; margin: 0 auto; padding: 40px 24px;
+    }
+
+    /* =====================================================
+       HEADER / NAVBAR
+    ===================================================== */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 60px;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700; letter-spacing: .05em;
+      color: var(--muted);
+    }
+    .logo span { color: var(--accent); }
+    .badge-lab {
+      font-size: .7rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+      border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px;
+    }
+
+    /* =====================================================
+       HERO SECTION
+    ===================================================== */
+    .hero { text-align: center; padding: 20px 0 60px; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .75rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent);
+      background: rgba(230,59,59,.1); border: 1px solid rgba(230,59,59,.25);
+      padding: 6px 16px; border-radius: 20px; margin-bottom: 28px;
+    }
+    .hero-tag::before { content: '●'; font-size: .5rem; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 24px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 560px; margin: 0 auto 40px;
+      font-size: 1.05rem; line-height: 1.75; color: var(--muted); font-weight: 300;
+    }
+
+    /* =====================================================
+       TOMBOL MULAI
+    ===================================================== */
+    .btn-mulai {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--accent); color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+      padding: 16px 40px; border-radius: 8px; text-decoration: none;
+      transition: all .25s;
+      box-shadow: 0 0 30px rgba(230,59,59,.35);
+      border: 2px solid var(--accent);
+    }
+    .btn-mulai:hover {
+      background: transparent; color: var(--accent);
+      box-shadow: 0 0 50px rgba(230,59,59,.25);
+      transform: translateY(-2px);
+    }
+    .btn-mulai .arrow { transition: transform .25s; }
+    .btn-mulai:hover .arrow { transform: translateX(5px); }
+
+    /* =====================================================
+       STATS ROW
+    ===================================================== */
+    .stats-row {
+      display: flex; justify-content: center; align-items: center;
+      gap: 40px; margin-top: 50px; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-lbl { font-size: .78rem; color: var(--muted); margin-top: 2px; letter-spacing: .04em; }
+    .stat-divider { width: 1px; height: 40px; background: var(--border); }
+
+    /* =====================================================
+       CARD GRID: INFO
+    ===================================================== */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-bottom: 40px;
+    }
+    .info-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      transition: border-color .25s, transform .25s;
+    }
+    .info-card:hover { border-color: rgba(230,59,59,.4); transform: translateY(-3px); }
+    .info-card .ic { font-size: 1.8rem; margin-bottom: 12px; }
+    .info-card h3 {
+      font-family: 'Syne', sans-serif; font-size: .95rem;
+      font-weight: 700; margin-bottom: 6px;
+    }
+    .info-card p { font-size: .83rem; color: var(--muted); line-height: 1.6; }
+
+    /* =====================================================
+       FOOTER
+    ===================================================== */
+    footer {
+      text-align: center; padding: 30px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .78rem; line-height: 1.8;
+    }
+
+    /* =====================================================
+       ANIMASI MASUK
+    ===================================================== */
+    .fade-up { opacity: 0; transform: translateY(24px); animation: fadeUp .6s ease forwards; }
+    .fade-up:nth-child(1) { animation-delay: .05s; }
+    .fade-up:nth-child(2) { animation-delay: .15s; }
+    .fade-up:nth-child(3) { animation-delay: .25s; }
+    .fade-up:nth-child(4) { animation-delay: .35s; }
+    @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+    @media (max-width: 600px) {
+      .stat-divider { display: none; }
+      .stats-row { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="logo">EXPERT<span>SYS</span></div>
+      <div class="badge-lab">Informatika · 2026</div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-tag fade-up">Sistem Pakar Aktif</div>
+
+      <h1 class="fade-up">
+        Deteksi Dini<br>
+        <em>Kecanduan Judi Online</em>
+      </h1>
+
+      <p class="fade-up">
+        Sistem pakar berbasis <strong>Rule-Based &amp; Forward Chaining</strong>
+        untuk mendeteksi tingkat kecanduan judi online pada remaja &amp; mahasiswa
+        melalui analisis perubahan perilaku dan kondisi psikologis.
+      </p>
+
+      <a href="{{ url_for('mulai_kuis') }}" class="btn-mulai fade-up">
+        Mulai Asesmen
+        <span class="arrow">→</span>
+      </a>
+
+      <!-- Stats -->
+      <div class="stats-row fade-up">
+        <div class="stat">
+          <div class="stat-num">11</div>
+          <div class="stat-lbl">Indikator Perilaku</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">7</div>
+          <div class="stat-lbl">Kategori Analisis</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">4</div>
+          <div class="stat-lbl">Tingkat Diagnosis</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-num">&lt;3'</div>
+          <div class="stat-lbl">Waktu Pengerjaan</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFO CARDS -->
+    <div class="info-grid">
+      <div class="info-card fade-up">
+        <div class="ic">🧠</div>
+        <h3>Metode Forward Chaining</h3>
+        <p>Sistem menerapkan aturan IF-THEN secara berantai dari fakta jawaban menuju kesimpulan diagnosis.</p>
+      </div>
+      <div class="info-card fade-up">
+        <div class="ic">🔒</div>
+        <h3>Privasi Terjaga</h3>
+        <p>Data jawaban hanya tersimpan di sesi browser Anda dan tidak dikirim ke server manapun secara permanen.</p>
+      </div>
+      <div class="info-card fade-up">
+        <div class="ic">📊</div>
+        <h3>7 Kategori Analisis</h3>
+        <p>Keuangan, Kebiasaan Digital, Kontrol Waktu, Psikologis, Produktivitas, Sosial, dan Gaya Hidup dianalisis secara holistik.</p>
+      </div>
+      <div class="info-card fade-up">
+        <div class="ic">💡</div>
+        <h3>Rekomendasi Personal</h3>
+        <p>Sistem menghasilkan saran tindak lanjut yang disesuaikan dengan tingkat kecanduan yang terdeteksi.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>Sistem Pakar Deteksi Kecanduan Judi Online</p>
+      <p>Metode: Rule-Based Expert System · Forward Chaining · Python Flask</p>
+      <p style="margin-top:8px; opacity:.5;">Proyek Sistem Pakar · Informatika</p>
+    </footer>
+  </div>
+</body>
+</html>

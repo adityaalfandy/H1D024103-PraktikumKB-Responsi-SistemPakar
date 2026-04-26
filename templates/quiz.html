@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pertanyaan {{ nomor }} / {{ total }} – Sistem Pakar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0a0d14;
+      --surface:  #111622;
+      --border:   #1e2640;
+      --accent:   #e63b3b;
+      --accent2:  #f97316;
+      --text:     #e8ecf5;
+      --muted:    #6b7a9e;
+      --card:     #141a2a;
+      --green:    #22c55e;
+      --yes-clr:  #22c55e;
+      --no-clr:   #e63b3b;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+
+    /* Grid BG */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(230,59,59,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230,59,59,.03) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none;
+    }
+
+    .wrapper {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 680px;
+    }
+
+    /* =============================================
+       PROGRESS BAR
+    ============================================= */
+    .progress-header {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .progress-label {
+      font-family: 'Syne', sans-serif; font-size: .8rem;
+      font-weight: 600; color: var(--muted); letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .progress-frac {
+      font-family: 'Syne', sans-serif; font-size: .85rem;
+      font-weight: 700; color: var(--accent);
+    }
+    .progress-track {
+      width: 100%; height: 6px; background: var(--border);
+      border-radius: 99px; overflow: hidden; margin-bottom: 32px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      width: {{ progress_persen }}%;
+      transition: width .5s ease;
+    }
+
+    /* =============================================
+       KATEGORI BADGE
+    ============================================= */
+    .kategori-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .72rem; font-weight: 500; letter-spacing: .1em;
+      text-transform: uppercase;
+      background: rgba(230,59,59,.08); border: 1px solid rgba(230,59,59,.2);
+      color: var(--accent); padding: 5px 12px; border-radius: 20px;
+      margin-bottom: 24px;
+    }
+
+    /* =============================================
+       KARTU PERTANYAAN
+    ============================================= */
+    .question-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 40px; margin-bottom: 24px;
+      animation: slideIn .4s ease;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .question-ikon { font-size: 2.8rem; margin-bottom: 20px; }
+    .question-num {
+      font-family: 'Syne', sans-serif; font-size: .75rem;
+      font-weight: 600; color: var(--muted); letter-spacing: .08em;
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .question-teks {
+      font-size: 1.2rem; font-weight: 400; line-height: 1.65;
+      color: var(--text); margin-bottom: 36px;
+    }
+
+    /* =============================================
+       OPSI JAWABAN
+    ============================================= */
+    .opsi-wrapper {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    .opsi-label {
+      display: block; cursor: pointer;
+    }
+    .opsi-label input[type="radio"] { display: none; }
+
+    .opsi-btn {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+      padding: 20px 16px; border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      transition: all .2s;
+      text-align: center;
+    }
+    .opsi-btn .opsi-icon { font-size: 1.8rem; }
+    .opsi-btn .opsi-teks {
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    }
+    .opsi-btn .opsi-sub { font-size: .75rem; color: var(--muted); font-weight: 300; }
+
+    /* YA */
+    .opsi-label.ya .opsi-btn:hover {
+      border-color: var(--yes-clr); background: rgba(34,197,94,.08);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(34,197,94,.2);
+    }
+    .opsi-label.ya input:checked ~ .opsi-btn {
+      border-color: var(--yes-clr); background: rgba(34,197,94,.12);
+      box-shadow: 0 0 25px rgba(34,197,94,.25);
+    }
+    .opsi-label.ya input:checked ~ .opsi-btn .opsi-teks { color: var(--yes-clr); }
+
+    /* TIDAK */
+    .opsi-label.tidak .opsi-btn:hover {
+      border-color: var(--no-clr); background: rgba(230,59,59,.08);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(230,59,59,.2);
+    }
+    .opsi-label.tidak input:checked ~ .opsi-btn {
+      border-color: var(--no-clr); background: rgba(230,59,59,.1);
+      box-shadow: 0 0 25px rgba(230,59,59,.2);
+    }
+    .opsi-label.tidak input:checked ~ .opsi-btn .opsi-teks { color: var(--no-clr); }
+
+    /* =============================================
+       TOMBOL SUBMIT
+    ============================================= */
+    .btn-next {
+      width: 100%; padding: 16px;
+      background: var(--accent);
+      color: #fff; border: none; border-radius: 10px;
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all .2s;
+      box-shadow: 0 0 24px rgba(230,59,59,.3);
+      margin-top: 8px;
+    }
+    .btn-next:hover { background: #c82828; transform: translateY(-1px); }
+    .btn-next:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+    /* =============================================
+       NAVIGASI BAWAH
+    ============================================= */
+    .nav-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 20px;
+    }
+    .btn-back {
+      font-size: .82rem; color: var(--muted); text-decoration: none;
+      display: flex; align-items: center; gap: 6px;
+      transition: color .2s;
+    }
+    .btn-back:hover { color: var(--text); }
+    .kategori-list {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .kat-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border);
+    }
+    {% set kat_map = {
+      'keuangan': 0, 'kebiasaan_digital': 1, 'kontrol_waktu': 2,
+      'psikologis': 3, 'produktivitas': 4, 'sosial': 5, 'gaya_hidup': 6
+    } %}
+    {% set colors = ['#22c55e','#3b82f6','#f97316','#a855f7','#eab308','#e63b3b','#14b8a6'] %}
+
+    /* =============================================
+       KEYBOARD HINT
+    ============================================= */
+    .kbd-hint {
+      text-align: center; font-size: .73rem; color: var(--muted);
+      margin-top: 16px; opacity: .7;
+    }
+    kbd {
+      display: inline-block; padding: 2px 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 4px; font-family: monospace; font-size: .7rem;
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="wrapper">
+  <div class="progress-header">
+    <span class="progress-label">Progress Asesmen</span>
+    <span class="progress-frac">{{ nomor }} / {{ total }}</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill"></div>
+  </div>
+
+  <div class="kategori-badge">
+    {{ pertanyaan.ikon }}
+    {% set kat_label = {
+      'keuangan': 'Indikator Keuangan',
+      'kebiasaan_digital': 'Kebiasaan Digital',
+      'kontrol_waktu': 'Kontrol Waktu',
+      'psikologis': 'Kondisi Psikologis',
+      'produktivitas': 'Produktivitas',
+      'sosial': 'Dampak Sosial',
+      'gaya_hidup': 'Gaya Hidup'
+    } %}
+    {{ kat_label.get(pertanyaan.kategori, pertanyaan.kategori) }}
+  </div>
+
+  <form method="POST" id="quiz-form">
+    <div class="question-card">
+      <div class="question-ikon">{{ pertanyaan.ikon }}</div>
+      <div class="question-num">Pertanyaan {{ nomor }} dari {{ total }}</div>
+      <p class="question-teks">{{ pertanyaan.teks }}</p>
+
+      <div class="opsi-wrapper">
+        <label class="opsi-label ya">
+          <input type="radio" name="jawaban" value="ya"
+            {% if jawaban_sebelumnya == 'ya' %}checked{% endif %}>
+          <div class="opsi-btn">
+            <span class="opsi-icon">✅</span>
+            <span class="opsi-teks">Ya</span>
+            <span class="opsi-sub">Pernah / Sering</span>
+          </div>
+        </label>
+
+        <label class="opsi-label tidak">
+          <input type="radio" name="jawaban" value="tidak"
+            {% if jawaban_sebelumnya == 'tidak' %}checked{% endif %}>
+          <div class="opsi-btn">
+            <span class="opsi-icon">❌</span>
+            <span class="opsi-teks">Tidak</span>
+            <span class="opsi-sub">Belum pernah</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-next" id="btn-submit">
+      {% if nomor < total %}
+        Pertanyaan Berikutnya &nbsp;→
+      {% else %}
+        Lihat Hasil Diagnosis &nbsp;🔍
+      {% endif %}
+    </button>
+  </form>
+
+  <div class="nav-footer">
+    {% if nomor > 1 %}
+      <a class="btn-back" href="{{ url_for('pertanyaan', nomor=nomor-1) }}">← Sebelumnya</a>
+    {% else %}
+      <a class="btn-back" href="{{ url_for('halaman_utama') }}">← Kembali</a>
+    {% endif %}
+    <div class="kbd-hint">
+      Tekan <kbd>Y</kbd> untuk Ya &nbsp;|&nbsp; <kbd>T</kbd> untuk Tidak
+    </div>
+  </div>
+</div>
+
+<script>
+  // Keyboard shortcut: Y = Ya, T = Tidak, Enter = submit
+  document.addEventListener('keydown', function(e) {
+    const key = e.key.toLowerCase();
+    if (key === 'y') {
+      document.querySelector('input[value="ya"]').checked = true;
+    } else if (key === 't') {
+      document.querySelector('input[value="tidak"]').checked = true;
+    } else if (key === 'enter') {
+      const checked = document.querySelector('input[name="jawaban"]:checked');
+      if (checked) document.getElementById('quiz-form').submit();
+    }
+  });
+
+</script>
+</body>
+</html>

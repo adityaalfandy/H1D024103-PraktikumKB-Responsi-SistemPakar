@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hasil Diagnosis – Sistem Pakar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #0a0d14;
+      --surface: #111622;
+      --border:  #1e2640;
+      --accent:  #e63b3b;
+      --text:    #e8ecf5;
+      --muted:   #6b7a9e;
+      --card:    #141a2a;
+
+      /* Warna per tingkat */
+      --clr-tidak:  #22c55e;
+      --clr-ringan: #eab308;
+      --clr-sedang: #f97316;
+      --clr-berat:  #e63b3b;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh; padding: 32px 24px;
+    }
+
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(230,59,59,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230,59,59,.03) 1px, transparent 1px);
+      background-size: 48px 48px; pointer-events: none;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 760px; margin: 0 auto;
+    }
+
+    /* =============================================
+       TOP NAV
+    ============================================= */
+    .top-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 40px;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif; font-size: .9rem;
+      font-weight: 700; color: var(--muted);
+    }
+    .logo span { color: var(--accent); }
+    .btn-ulang {
+      font-size: .8rem; color: var(--muted); text-decoration: none;
+      border: 1px solid var(--border); padding: 7px 16px; border-radius: 20px;
+      transition: all .2s;
+    }
+    .btn-ulang:hover { color: var(--text); border-color: var(--muted); }
+
+    /* =============================================
+       HERO HASIL
+    ============================================= */
+    .hasil-hero {
+      text-align: center; padding: 40px 0 36px;
+      animation: fadeUp .5s ease;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    .hasil-ikon { font-size: 4rem; margin-bottom: 16px; }
+    .hasil-tag {
+      display: inline-block; font-size: .72rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 16px;
+    }
+    .hasil-judul {
+      font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+    }
+    .hasil-deskripsi {
+      max-width: 560px; margin: 0 auto;
+      font-size: 1rem; line-height: 1.75; color: var(--muted); font-weight: 300;
+    }
+
+    /* Warna dinamis per tingkat */
+    {% if hasil.tingkat == 'tidak' %}
+    .hasil-tag   { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3); color: #22c55e; }
+    .hasil-judul { color: #22c55e; }
+    .aksen-clr   { color: #22c55e; }
+    .border-clr  { border-color: rgba(34,197,94,.3) !important; }
+    .bg-clr      { background: rgba(34,197,94,.07) !important; }
+    .fill-clr    { background: #22c55e !important; }
+    {% elif hasil.tingkat == 'ringan' %}
+    .hasil-tag   { background: rgba(234,179,8,.1); border: 1px solid rgba(234,179,8,.3); color: #eab308; }
+    .hasil-judul { color: #eab308; }
+    .aksen-clr   { color: #eab308; }
+    .border-clr  { border-color: rgba(234,179,8,.3) !important; }
+    .bg-clr      { background: rgba(234,179,8,.07) !important; }
+    .fill-clr    { background: #eab308 !important; }
+    {% elif hasil.tingkat == 'sedang' %}
+    .hasil-tag   { background: rgba(249,115,22,.1); border: 1px solid rgba(249,115,22,.3); color: #f97316; }
+    .hasil-judul { color: #f97316; }
+    .aksen-clr   { color: #f97316; }
+    .border-clr  { border-color: rgba(249,115,22,.3) !important; }
+    .bg-clr      { background: rgba(249,115,22,.07) !important; }
+    .fill-clr    { background: #f97316 !important; }
+    {% else %}
+    .hasil-tag   { background: rgba(230,59,59,.1); border: 1px solid rgba(230,59,59,.3); color: #e63b3b; }
+    .hasil-judul { color: #e63b3b; }
+    .aksen-clr   { color: #e63b3b; }
+    .border-clr  { border-color: rgba(230,59,59,.3) !important; }
+    .bg-clr      { background: rgba(230,59,59,.07) !important; }
+    .fill-clr    { background: #e63b3b !important; }
+    {% endif %}
+
+    /* =============================================
+       SKOR BAR
+    ============================================= */
+    .skor-section {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; margin-bottom: 20px;
+      animation: fadeUp .5s .1s ease both;
+    }
+    .skor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .skor-lbl { font-family: 'Syne', sans-serif; font-size: .8rem; color: var(--muted); letter-spacing:.05em; text-transform:uppercase; }
+    .skor-num { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+    .skor-track {
+      width: 100%; height: 10px; background: var(--border);
+      border-radius: 99px; overflow: hidden;
+    }
+    .skor-fill {
+      height: 100%; border-radius: 99px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(.16,1,.3,1);
+    }
+    .skor-sub { margin-top: 10px; font-size: .8rem; color: var(--muted); display:flex; gap: 20px; flex-wrap:wrap; }
+
+    /* =============================================
+       GRID KATEGORI
+    ============================================= */
+    .section-title {
+      font-family: 'Syne', sans-serif; font-size: .75rem;
+      font-weight: 600; color: var(--muted); letter-spacing:.1em;
+      text-transform: uppercase; margin-bottom: 12px; margin-top: 28px;
+    }
+    .kategori-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px; margin-bottom: 4px;
+      animation: fadeUp .5s .15s ease both;
+    }
+    .kat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .kat-card.terdampak { border-color: var(--border); }
+    .kat-ic { font-size: 1.4rem; flex-shrink: 0; }
+    .kat-info { flex: 1; min-width: 0; }
+    .kat-nama { font-size: .82rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kat-q { font-size: .7rem; color: var(--muted); }
+    .kat-status {
+      font-size: .65rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; padding: 3px 8px; border-radius: 99px;
+    }
+    .status-aktif { background: rgba(230,59,59,.15); color: #e63b3b; }
+    .status-aman  { background: rgba(34,197,94,.1); color: #22c55e; }
+
+    /* =============================================
+       REKOMENDASI
+    ============================================= */
+    .rekom-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; margin-bottom: 20px;
+      animation: fadeUp .5s .2s ease both;
+    }
+    .rekom-card.border-clr {}  /* override warna */
+    .rekom-header {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    }
+    .rekom-header h2 {
+      font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+    }
+    .rekom-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .rekom-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: .9rem; line-height: 1.55; color: var(--muted);
+    }
+    .rekom-list li .bullet {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .65rem; font-weight: 800; color: #fff;
+      margin-top: 1px;
+    }
+
+    /* =============================================
+       RULE TRACE (untuk transparansi sistem pakar)
+    ============================================= */
+    .rule-trace {
+      background: #0d1220; border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 20px;
+      animation: fadeUp .5s .25s ease both;
+    }
+    .rule-trace summary {
+      font-family: 'Syne', sans-serif; font-size: .78rem;
+      font-weight: 600; color: var(--muted); cursor: pointer;
+      letter-spacing: .05em; text-transform: uppercase;
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .rule-trace summary::after { content: '▸'; transition: transform .2s; }
+    .rule-trace[open] summary::after { transform: rotate(90deg); }
+    .trace-body { margin-top: 14px; }
+    .trace-item {
+      font-size: .78rem; color: #5a7a6e;
+      font-family: 'DM Sans', monospace;
+      padding: 8px 12px; background: rgba(34,197,94,.04);
+      border-left: 2px solid rgba(34,197,94,.2);
+      border-radius: 4px; margin-bottom: 6px; line-height: 1.5;
+    }
+    .fakta-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 6px; margin-top: 12px;
+    }
+    .fakta-item {
+      font-size: .73rem; padding: 6px 10px;
+      background: rgba(255,255,255,.03); border-radius: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .fakta-key { color: var(--muted); }
+    .fakta-val-true  { color: #22c55e; font-weight: 600; }
+    .fakta-val-false { color: #e63b3b; font-weight: 600; }
+
+    /* =============================================
+       DETAIL JAWABAN
+    ============================================= */
+    .detail-collapse {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; margin-bottom: 20px;
+      animation: fadeUp .5s .3s ease both;
+    }
+    .detail-collapse summary {
+      padding: 18px 22px;
+      font-family: 'Syne', sans-serif; font-size: .8rem;
+      font-weight: 600; color: var(--muted); cursor: pointer;
+      letter-spacing: .05em; text-transform: uppercase;
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .detail-collapse summary::after { content: '▸'; transition: transform .2s; }
+    .detail-collapse[open] summary::after { transform: rotate(90deg); }
+    .detail-list { padding: 0 22px 20px; }
+    .detail-item {
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .detail-item:last-child { border-bottom: none; }
+    .detail-num {
+      font-family: 'Syne', sans-serif; font-size: .7rem;
+      font-weight: 700; color: var(--muted); min-width: 24px;
+    }
+    .detail-teks { flex: 1; font-size: .82rem; line-height: 1.55; color: var(--muted); }
+    .detail-jwb {
+      font-size: .72rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 99px; flex-shrink: 0;
+    }
+    .jwb-ya    { background: rgba(34,197,94,.12); color: #22c55e; }
+    .jwb-tidak { background: rgba(230,59,59,.1); color: #e63b3b; }
+
+    /* =============================================
+       CTA BOTTOM
+    ============================================= */
+    .cta-row {
+      display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap;
+      animation: fadeUp .5s .35s ease both;
+    }
+    .btn-primary {
+      flex: 1; min-width: 140px; padding: 15px 20px;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 10px; font-family: 'Syne', sans-serif;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; text-align: center;
+      transition: all .2s;
+    }
+    .btn-primary:hover { background: #c82828; transform: translateY(-1px); }
+    .btn-secondary {
+      flex: 1; min-width: 140px; padding: 15px 20px;
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-family: 'Syne', sans-serif; font-size: .9rem;
+      font-weight: 600; cursor: pointer;
+      text-decoration: none; text-align: center;
+      transition: all .2s;
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+
+    /* Print */
+    @media print {
+      .btn-ulang, .cta-row, .grid-bg { display: none; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="container">
+  <div class="top-nav">
+    <div class="logo">EXPERT<span>SYS</span></div>
+    <a href="{{ url_for('ulang') }}" class="btn-ulang">↺ Tes Ulang</a>
+  </div>
+
+  <div class="hasil-hero">
+    <div class="hasil-ikon">{{ hasil.ikon }}</div>
+    <div class="hasil-tag">Hasil Diagnosis Sistem Pakar</div>
+    <h1 class="hasil-judul">{{ hasil.label }}</h1>
+    <p class="hasil-deskripsi">{{ hasil.deskripsi }}</p>
+  </div>
+
+  <div class="skor-section">
+    <div class="skor-header">
+      <span class="skor-lbl">Indikator Positif</span>
+      <span class="skor-num aksen-clr">{{ hasil.total_ya }} / {{ hasil.total_pertanyaan }}</span>
+    </div>
+    <div class="skor-track">
+      <div class="skor-fill fill-clr" id="skor-fill"
+           style="width: 0"
+           data-target="{{ hasil.skor_persen }}"></div>
+    </div>
+    <div class="skor-sub">
+      <span>🎯 <strong>{{ hasil.skor_persen }}%</strong> jawaban Ya</span>
+      <span>📂 <strong>{{ hasil.jumlah_kategori_terdampak }}</strong> dari 7 kategori terdampak</span>
+      <span>⚡ Tingkat urgensi: <strong>{{ hasil.level_urgensi }}</strong></span>
+    </div>
+  </div>
+
+  <div class="section-title">Analisis per Kategori</div>
+  <div class="kategori-grid">
+    {% for kat in hasil.kategori_detail %}
+    <div class="kat-card {{ 'terdampak' if kat.terdampak else '' }}">
+      <div class="kat-ic">{{ kat.ikon }}</div>
+      <div class="kat-info">
+        <div class="kat-nama">{{ kat.nama }}</div>
+        <div class="kat-q">{{ kat.pertanyaan }}</div>
+      </div>
+      <span class="kat-status {{ 'status-aktif' if kat.terdampak else 'status-aman' }}">
+        {{ '!' if kat.terdampak else '✓' }}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="section-title" style="margin-top:28px">Rekomendasi Tindak Lanjut</div>
+  <div class="rekom-card border-clr bg-clr">
+    <div class="rekom-header">
+      <span style="font-size:1.3rem">💡</span>
+      <h2>Langkah yang Disarankan</h2>
+    </div>
+    <ul class="rekom-list">
+      {% for i, r in enumerate(hasil.rekomendasi) if True %}
+      {% set i = loop.index %}
+      <li>
+        <div class="bullet fill-clr">{{ i }}</div>
+        <span>{{ r }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <details class="rule-trace">
+    <summary>
+      <span>⚙️ &nbsp;Jejak Inferensi Forward Chaining</span>
+      <span style="font-size:.7rem;font-weight:400;text-transform:none;letter-spacing:0">klik untuk buka</span>
+    </summary>
+    <div class="trace-body">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px;font-style:italic;">
+        Berikut adalah aturan (rule) yang aktif dan dieksekusi oleh mesin inferensi:
+      </div>
+      {% for rule in hasil.rules_aktif %}
+      <div class="trace-item">▶ {{ rule }}</div>
+      {% endfor %}
+
+      <div style="font-size:.72rem;color:var(--muted);margin-top:16px;margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase;">
+        Fakta turunan (intermediate facts):
+      </div>
+      <div class="fakta-grid">
+        {% set fakta_tampil = [
+          ('masalah_keuangan', hasil.kategori_detail[0].terdampak),
+          ('kebiasaan_digital_berlebih', hasil.kategori_detail[1].terdampak),
+          ('kehilangan_kontrol_waktu', hasil.kategori_detail[2].terdampak),
+          ('gangguan_psikologis', hasil.kategori_detail[3].terdampak),
+          ('penurunan_produktivitas', hasil.kategori_detail[4].terdampak),
+          ('masalah_sosial', hasil.kategori_detail[5].terdampak),
+          ('perubahan_gaya_hidup', hasil.kategori_detail[6].terdampak),
+        ] %}
+        {% for nama, val in fakta_tampil %}
+        <div class="fakta-item">
+          <span class="fakta-key">{{ nama }}</span>
+          <span class="{{ 'fakta-val-true' if val else 'fakta-val-false' }}">
+            {{ 'TRUE' if val else 'FALSE' }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+
+  <details class="detail-collapse">
+    <summary>
+      <span>📋 Detail Jawaban ({{ hasil.total_pertanyaan }} pertanyaan)</span>
+      <span style="font-size:.7rem;font-weight:400;text-transform:none;letter-spacing:0">klik untuk buka</span>
+    </summary>
+    <div class="detail-list">
+      {% for j in jawaban_lengkap %}
+      <div class="detail-item">
+        <span class="detail-num">{{ j.nomor }}</span>
+        <span class="detail-teks">{{ j.ikon }} {{ j.teks }}</span>
+        <span class="detail-jwb {{ 'jwb-ya' if j.jawaban == 'ya' else 'jwb-tidak' }}">
+          {{ 'Ya' if j.jawaban == 'ya' else 'Tidak' }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+
+  <div class="cta-row">
+    <a href="{{ url_for('ulang') }}" class="btn-secondary">↺ Ulangi Asesmen</a>
+    <a href="{{ url_for('halaman_utama') }}" class="btn-primary">🏠 Kembali ke Beranda</a>
+  </div>
+
+  <p style="text-align:center; font-size:.72rem; color:var(--muted); margin:24px 0; line-height:1.7;">
+    ⚠️ Ini adalah simulasi akademis berbasis sistem pakar.<br>
+    Bukan pengganti diagnosis klinis dari profesional kesehatan jiwa.
+  </p>
+</div>
+
+<script>
+  // Animasi progress bar skor
+  window.addEventListener('load', function() {
+    const fill = document.getElementById('skor-fill');
+    if (fill) {
+      const target = fill.getAttribute('data-target');
+      setTimeout(function() {
+        fill.style.width = target + '%';
+      }, 300);
+    }
+  });
+</script>
+</body>
+</html>
